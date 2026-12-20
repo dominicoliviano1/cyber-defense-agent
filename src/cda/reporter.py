@@ -88,7 +88,10 @@ class LLMSummarizer:
                 "role": "system",
                 "content": "You explain security scan findings to a small-business owner. "
                 "Write 3 to 5 short plain sentences, no markdown, no lists. Mention the most "
-                "severe items first. Do not change any severity and do not invent findings. "
+                "severe items first. Match your wording to the severity: critical or high = "
+                "fix now; medium = worth fixing soon; low or info = review when convenient. "
+                "Never call medium, low or info items urgent or say they need immediate "
+                "attention. Do not change any severity and do not invent findings. "
                 'Reply as JSON: {"summary": "..."}',
             },
             {"role": "user", "content": json.dumps(facts)},

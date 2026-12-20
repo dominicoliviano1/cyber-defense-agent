@@ -20,12 +20,12 @@ def conn(ip, port, status=psutil.CONN_LISTEN, pid=100):
 # --- list_listening_ports -----------------------------------------------------
 
 
-def test_summarize_listeners_flags_exposed_risky_services():
+def test_summarize_listeners_keeps_listening_sockets_with_names():
     conns = [
-        conn("0.0.0.0", 3389, pid=1),  # RDP on all interfaces: risky
-        conn("127.0.0.1", 445, pid=4),  # SMB on loopback only: fine
-        conn("::", 23, pid=2),  # Telnet on all IPv6 interfaces: risky
-        conn("0.0.0.0", 8080, pid=3),  # not in the risky list
+        conn("0.0.0.0", 3389, pid=1),
+        conn("127.0.0.1", 445, pid=4),
+        conn("::", 23, pid=2),
+        conn("0.0.0.0", 8080, pid=3),
         conn("192.168.1.14", 50000, status=psutil.CONN_ESTABLISHED),  # not listening
         SimpleNamespace(laddr=(), status=psutil.CONN_LISTEN, pid=None),  # no address
     ]
@@ -36,11 +36,6 @@ def test_summarize_listeners_flags_exposed_risky_services():
         ("0.0.0.0", 3389),
         ("0.0.0.0", 8080),
     ]
-    risky = {p.port: p.note for p in ports if p.risky}
-    assert risky == {
-        23: "Telnet listening on all interfaces",
-        3389: "RDP listening on all interfaces",
-    }
     assert ports[2].process == "proc1"
 
 
@@ -53,7 +48,7 @@ def test_listening_ports_tool_uses_psutil(settings, scope, monkeypatch):
     monkeypatch.setattr(psutil, "net_connections", lambda kind: [conn("0.0.0.0", 445, pid=None)])
     tool = ListListeningPortsTool(settings, scope)
     (port,) = tool.run(tool.validate({}))
-    assert port.risky and port.process == ""
+    assert (port.port, port.process) == (445, "")
 
 
 def test_listening_ports_access_denied(settings, scope, monkeypatch):

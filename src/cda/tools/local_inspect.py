@@ -13,8 +13,6 @@ from cda.models import StrictModel
 from cda.tools.base import Tool, ToolError
 from cda.util import proc
 
-# Services that are risky when listening on every interface.
-RISKY_PORTS = {21: "FTP", 23: "Telnet", 445: "SMB", 3389: "RDP"}
 ALL_INTERFACES = {"0.0.0.0", "::"}
 CDA_RULE_PREFIX = "CDA-"
 
@@ -31,8 +29,6 @@ class ListeningPort(BaseModel):
     port: int
     pid: int | None
     process: str
-    risky: bool = False
-    note: str = ""
 
 
 def _process_name(pid: int | None) -> str:
@@ -47,28 +43,21 @@ def _process_name(pid: int | None) -> str:
 def summarize_listeners(
     connections: Iterable[Any], name_of: Callable[[int | None], str] = _process_name
 ) -> list[ListeningPort]:
-    """Keep LISTEN sockets, attach process names and flag risky exposed services."""
+    """Keep LISTEN sockets and attach process names. Rating them is findings.py's job."""
     found: dict[tuple[str, int], ListeningPort] = {}
     for conn in connections:
         if conn.status != psutil.CONN_LISTEN or not conn.laddr:
             continue
         address, port = conn.laddr.ip, conn.laddr.port
-        service = RISKY_PORTS.get(port)
-        exposed = service is not None and address in ALL_INTERFACES
         found[(address, port)] = ListeningPort(
-            address=address,
-            port=port,
-            pid=conn.pid,
-            process=name_of(conn.pid),
-            risky=exposed,
-            note=f"{service} listening on all interfaces" if exposed else "",
+            address=address, port=port, pid=conn.pid, process=name_of(conn.pid)
         )
     return sorted(found.values(), key=lambda p: (p.port, p.address))
 
 
 class ListListeningPortsTool(Tool):
     name = "list_listening_ports"
-    description = "List TCP ports this PC is listening on, with process names. Flags RDP/SMB/etc."
+    description = "List TCP ports this PC is listening on, with process names."
     args_schema = NoArgs
     risk = "read"
 

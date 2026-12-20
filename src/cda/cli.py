@@ -17,6 +17,7 @@ from cda.planner import LLMPlanner, OllamaClient, RulePlanner, detect_home_netwo
 from cda.policy import Outcome, Policy, console_approver
 from cda.reporter import LLMSummarizer, RuleSummarizer, Summarizer
 from cda.tools import build_registry
+from cda.tools.local_inspect import ALL_INTERFACES
 from cda.tools.nmap_scan import ScanResult
 
 NOTICE = (
@@ -160,10 +161,8 @@ def describe(outcome: Outcome) -> list[str]:
     if isinstance(result, ActionRecord):
         return [f"{head}: created rule {result.undo_data.get('rule_name')} (record {result.id})"]
     if outcome.tool == "list_listening_ports":
-        risky = [p for p in result if p.risky]
-        lines = [f"{head}: {len(result)} listening TCP port(s), {len(risky)} risky"]
-        lines += [f"    {p.address}:{p.port} {p.process} - {p.note}" for p in risky]
-        return lines
+        exposed = sum(p.address in ALL_INTERFACES for p in result)
+        return [f"{head}: {len(result)} listening TCP port(s), {exposed} on all interfaces"]
     if outcome.tool == "list_firewall_rules":
         lines = [f"{head}: {len(result)} rule(s)"]
         lines += [f"    {r.name} ({r.direction} {r.action} {r.remote_ip})" for r in result]
