@@ -110,7 +110,96 @@ firewall rule allowing it in from anywhere.
 
 ## Scaling beyond one PC (design only)
 
-**[Written in phase 9.]**
+This section is a design, not an implementation. The goal: one technician (or a small
+managed-service team) looking after many PCs across many customer sites, without giving
+up any of the single-PC safety rules.
+
+```mermaid
+flowchart LR
+    subgraph Controller["Central controller (office / data center)"]
+        UI[Web dashboard] --> API[API + RBAC]
+        API --> PL[Planner<br>LLM on one GPU server]
+        API --> Q[(Job queue)]
+        API --> DB[(Findings DB<br>per-tenant keys)]
+        API --> SIGN[Signing service<br>Ed25519]
+        AUD[(Audit store<br>append-only)]
+    end
+    subgraph SiteA["Customer site A"]
+        A1[Host agent] & A2[Host agent]
+    end
+    subgraph SiteB["Customer site B"]
+        B1[Host agent]
+    end
+    A1 & A2 & B1 -->|outbound mTLS: poll jobs, send results| API
+```
+
+### Components
+
+- **Host agent.** A small Windows service on each PC containing only what the prototype
+  already has below the planner: the tool registry, `util/proc.py`, the never-block
+  checks and a **local** `Policy` with its own scope file. It has no model and no
+  inbound port: it connects out to the controller over mutual TLS, pulls jobs and
+  returns results.
+- **Controller.** Holds the planner (one model on one GPU server instead of a model on
+  every laptop), the rule table, scopes, users, approvals and the findings database.
+- **Job queue.** Each job is a `ToolCall` plus a target host, an expiry time and a unique
+  ID. Agents poll; results are keyed by job ID so a retried job is never applied twice.
+  Per-site limits (the cluster version of `max_agents` and `max_actions_per_session`)
+  stop a large plan from scanning a whole site at once, and scans can be restricted to
+  maintenance windows.
+
+### Signed actions
+
+Every job is signed by the controller (Ed25519) over: tool, arguments, target host,
+expiry, job ID and, for change jobs, the approvers' identities. The host agent verifies,
+in order:
+
+1. The signature is valid and from the pinned controller key.
+2. The job has not expired and its ID was not seen before (no replays).
+3. The tool is on the agent's own allowlist and the target is in the agent's **own** scope.
+4. For a change: approvals are present, from two different people (requester and approver
+   may not be the same person), and the agent's local dry-run switch allows it.
+
+Because the agent re-checks scope and the allowlist locally, even a fully compromised
+controller cannot make an agent scan outside its site or run a tool it does not have.
+
+### Role-based access
+
+| Role | Can |
+|---|---|
+| Viewer | Read reports and findings for assigned customers |
+| Operator | Start read-only checks (scans, inspection) |
+| Approver | Approve change jobs; cannot approve their own request |
+| Administrator | Manage scopes, rules, users and keys; every change to these is itself audited |
+
+Every record carries a tenant (customer) ID, every query is filtered by it, and each
+tenant's findings are encrypted with its own key, so one customer's data cannot leak into
+another's report.
+
+### Audit at scale
+
+Each host agent keeps the same hash-chained log as the prototype and ships entries to an
+append-only audit store. The controller periodically records each chain's latest hash in
+write-once storage. That fixes the prototype's known weakness: deleting the last lines or
+rewriting a whole chain no longer goes unnoticed, because the anchored hash would not match.
+
+### Failure behaviour
+
+- Controller unreachable: agents run nothing new. Change jobs always fail closed.
+- Agent offline: its jobs expire instead of running late and unexpectedly.
+- Model unavailable: the rule-based planner is used, as in the prototype.
+
+### What carries over from the prototype
+
+`ToolCall`, `ActionRecord`, the tool classes, `Policy` (now running on each agent), the
+rule table, the report format and the audit entry format all stay the same. The new work
+is transport (mTLS), signing, the queue, RBAC and the database.
+
+### Rollout order
+
+1. Controller and agents with read-only tools only.
+2. Signed change jobs with two-person approval.
+3. Multiple customers (tenants), per-tenant keys and the dashboard.
 
 ## Legal and ethical note
 

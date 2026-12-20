@@ -103,7 +103,8 @@ cda unseal engagements\<file>.cda --out unsealed\<name>
 
 ## Status and limitations
 
-Phases 0 to 8 of 9 are done; phase 9 (multi-site design) is a document only.
+All 10 phases (0 to 9) are done; phase 9 is a design for many PCs and sites, in the
+[case study](docs/case-study.md#scaling-beyond-one-pc-design-only).
 Accepted fixes are recorded but applied by hand, firewall parsing needs English Windows,
 and the bundled-Python drive setup has not been tested on a clean PC yet.
 See the [case study](docs/case-study.md#limitations).

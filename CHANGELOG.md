@@ -1,5 +1,11 @@
 # Changelog
 
+## Phase 9: Scale-out design (no code)
+- `docs/case-study.md`, "Scaling beyond one PC": central controller, host agents with no
+  inbound ports, job queue with per-site limits, Ed25519-signed jobs re-checked against
+  each agent's own scope and allowlist, two-person approval for changes, role-based access,
+  per-tenant encryption, anchored audit chains, fail-closed behaviour, rollout order.
+
 ## Phase 8: Documentation
 - `docs/architecture.md`: components, data flow, spec safety rules mapped to code and tests,
   trust boundaries, stored data, subagents.
