@@ -8,11 +8,7 @@ every change.** A personal portfolio project.
 > to test. This is not legal advice: check your obligations under the Philippine Data Privacy
 > Act (RA 10173) and the Cybercrime Prevention Act (RA 10175) before any customer work.
 
-<!-- SCREENSHOT 1: docs/images/run-check-pc.png
-     PowerShell window after:  .venv\Scripts\cda run "check this pc"
-     Show the plan, the findings list and the "Report:" line.
-     Uncomment when the file exists:
-![cda run "check this pc"](docs/images/run-check-pc.png) -->
+![cda run "check this pc"](docs/images/run-check-pc.png)
 
 ## What it does
 
@@ -30,11 +26,8 @@ every change.** A personal portfolio project.
 - **Goes portable:** a flash-drive launcher for customer visits. The customer accepts or
   rejects each fix, and the visit is sealed in an AES-256-GCM encrypted file.
 
-<!-- SCREENSHOT 2: docs/images/report.png
-     The report.html from a "scan my network" run, opened in a browser.
-     Blur or crop IP addresses and hostnames you do not want public.
-     Uncomment when the file exists:
-![HTML report](docs/images/report.png) -->
+![HTML report, summary](docs/images/report1.png)
+![HTML report, findings](docs/images/report2.png)
 
 ## How it stays safe
 
@@ -90,11 +83,7 @@ cda engage                              # customer visit (see docs/portable.md)
 cda unseal engagements\<file>.cda --out unsealed\<name>
 ```
 
-<!-- SCREENSHOT 3 (or a GIF): docs/images/engage.gif
-     .\launch.bat: consent question, review of one finding, the "Sealed:" line.
-     Use a test customer name, not a real one.
-     Uncomment when the file exists:
-![Portable engagement](docs/images/engage.gif) -->
+![Portable engagement with launch.bat](docs/images/engage.png)
 
 ## Documentation
 
