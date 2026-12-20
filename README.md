@@ -53,7 +53,7 @@ cd cyber-defense-agent
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
-pytest                      # 320 tests, no admin or network needed
+pytest                      # 321 tests, no admin or network needed
 ```
 
 Optional:

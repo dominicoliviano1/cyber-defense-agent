@@ -20,7 +20,7 @@ a service banner) can try to manipulate them. So the design rule was:
 
 ## What I built
 
-A Python command-line tool for Windows (about 2,300 lines of code, 321 tests):
+A Python command-line tool for Windows (about 2,300 lines of code, 322 tests):
 
 | Command | What it does |
 |---|---|
@@ -58,7 +58,7 @@ tools, policy gate, audit log, LLM planner, findings and reports, portable mode,
 documentation, and a scale-out design. Tests were written first or alongside the code,
 and every step was committed and pushed.
 
-All 320 regular tests run **without admin rights and without a network**: Nmap, netsh,
+All 321 regular tests run **without admin rights and without a network**: Nmap, netsh,
 the routing table and Ollama are replaced by fakes that record what would have run. One
 optional test calls the real model.
 

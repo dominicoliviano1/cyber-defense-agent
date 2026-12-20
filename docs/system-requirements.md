@@ -30,7 +30,7 @@ The LLM is optional: without Ollama, the rule-based planner and summary are used
 
 | Task | Observed |
 |---|---|
-| Full test suite (320 tests, no network, no admin) | about 4 seconds |
+| Full test suite (321 tests, no network, no admin) | about 4 seconds |
 | First LLM plan (model loads into RAM) | about 84 seconds |
 | `check this pc` (51 listening ports, 716 firewall rules) | a few seconds plus the LLM time |
 | `scan my network`, top 100 ports on a /24 with 7 hosts up | a few minutes |
