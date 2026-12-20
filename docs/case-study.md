@@ -20,7 +20,7 @@ a service banner) can try to manipulate them. So the design rule was:
 
 ## What I built
 
-A Python command-line tool for Windows (about 2,350 lines of code, 337 tests):
+A Python command-line tool for Windows (about 2,350 lines of code, 336 passing tests, 1 skipped):
 
 | Command | What it does |
 |---|---|

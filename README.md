@@ -4,6 +4,9 @@ A Windows security assistant that uses a **local LLM** to plan checks, while pla
 code validates and runs every step. **The LLM never runs commands, and a human approves
 every change.** A personal portfolio project.
 
+Built with Claude Code (Anthropic's AI coding tool). I designed the safety rules and tested
+the result.
+
 > **Authorized use only.** Only scan and change systems you own or have written permission
 > to test. This is not legal advice: check your obligations under the Philippine Data Privacy
 > Act (RA 10173) and the Cybercrime Prevention Act (RA 10175) before any customer work.
@@ -139,7 +142,7 @@ Both `config\settings.yaml` and `config\scope.yaml` are git-ignored.
 
 ```powershell
 pip install -e ".[dev]"
-pytest          # 336 tests, no admin or network needed
+pytest          # 336 passing, 1 skipped; no admin or network needed
 ruff check .
 ```
 
