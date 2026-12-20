@@ -1,5 +1,13 @@
 # Changelog
 
+## Firewall rule findings
+- Enabled inbound Allow rules from any address on a port in the rule table are now findings
+  ("Firewall allows MySQL database from any address"), with the port's severity; rules for
+  any port (per-program rules) are not rated.
+- The parser reads `LocalPort` and `Profiles`; `list_firewall_rules` lists all rules by
+  default (`cda_only: true` for the agent's own rules) and prints a count, not 15 names.
+- WinRM (5985/5986) added to the rule table as medium.
+
 ## Phase 9: Scale-out design (no code)
 - `docs/case-study.md`, "Scaling beyond one PC": central controller, host agents with no
   inbound ports, job queue with per-site limits, Ed25519-signed jobs re-checked against

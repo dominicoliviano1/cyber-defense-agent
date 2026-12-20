@@ -101,6 +101,18 @@ Rule Name:                            Old: disabled rule
 Enabled:                              No
 Direction:                            In
 Action:                               Allow
+
+Rule Name:                            Port 3306
+----------------------------------------------------------------------
+Enabled:                              Yes
+Direction:                            In
+Profiles:                             Domain,Private,Public
+LocalIP:                              Any
+RemoteIP:                             Any
+Protocol:                             TCP
+LocalPort:                            3306
+RemotePort:                           Any
+Action:                               Allow
 Ok.
 """
 
@@ -111,12 +123,14 @@ def test_parse_netsh_rules():
         "Core Networking - Teredo (ICMPv6-Out)",
         "CDA-BLOCK-192.168.1.99-20261220T101500Z",
         "Old: disabled rule",
+        "Port 3306",
     ]
-    teredo, block, old = rules
+    teredo, block, old, mysql = rules
     assert teredo.protocol == "ICMPv6"  # indented type/code table ignored
     assert (block.enabled, block.direction, block.action) == (True, "In", "Block")
     assert block.remote_ip == "192.168.1.99/32"
     assert old.enabled is False
+    assert (mysql.local_port, mysql.profiles) == ("3306", "Domain,Private,Public")
 
 
 def test_parse_empty_output():
@@ -126,7 +140,7 @@ def test_parse_empty_output():
 def test_firewall_tool_filters_cda_rules(settings, scope, fake_proc):
     fake_proc.queue(stdout=NETSH_OUTPUT)
     tool = ListFirewallRulesTool(settings, scope)
-    rules = tool.run(tool.validate({}))
+    rules = tool.run(tool.validate({"cda_only": True}))
     assert [r.name for r in rules] == ["CDA-BLOCK-192.168.1.99-20261220T101500Z"]
     assert fake_proc.calls == [SHOW_RULES_COMMAND]
 
@@ -134,7 +148,7 @@ def test_firewall_tool_filters_cda_rules(settings, scope, fake_proc):
 def test_firewall_tool_all_rules(settings, scope, fake_proc):
     fake_proc.queue(stdout=NETSH_OUTPUT)
     tool = ListFirewallRulesTool(settings, scope)
-    assert len(tool.run(tool.validate({"cda_only": False}))) == 3
+    assert len(tool.run(tool.validate({}))) == 4  # default: all rules, so they can be rated
 
 
 def test_firewall_tool_no_rules_is_not_an_error(settings, scope, fake_proc):

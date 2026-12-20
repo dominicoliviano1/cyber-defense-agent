@@ -20,7 +20,7 @@ a service banner) can try to manipulate them. So the design rule was:
 
 ## What I built
 
-A Python command-line tool for Windows (about 2,300 lines of code, 322 tests):
+A Python command-line tool for Windows (about 2,350 lines of code, 337 tests):
 
 | Command | What it does |
 |---|---|
@@ -29,7 +29,7 @@ A Python command-line tool for Windows (about 2,300 lines of code, 322 tests):
 | `cda unseal` | Opens an engagement file back at the office |
 | `cda verify-log` | Proves the audit log has not been edited |
 
-Checks: listening ports and firewall rules on the PC, Nmap scans of the local network,
+Checks: listening ports and firewall rules on the PC (enabled rules that let any address reach a risky port are flagged), Nmap scans of the local network,
 and changes since the last scan (new devices, newly opened ports). One action can change
 the system: blocking an IP in Windows Firewall, with undo.
 
@@ -58,7 +58,7 @@ tools, policy gate, audit log, LLM planner, findings and reports, portable mode,
 documentation, and a scale-out design. Tests were written first or alongside the code,
 and every step was committed and pushed.
 
-All 321 regular tests run **without admin rights and without a network**: Nmap, netsh,
+All 336 regular tests run **without admin rights and without a network**: Nmap, netsh,
 the routing table and Ollama are replaced by fakes that record what would have run. One
 optional test calls the real model.
 
@@ -70,7 +70,7 @@ the approval check 5, the target checks 12, the agent cap 2.
 
 | Check | Result |
 |---|---|
-| `check this pc` | Read 51 listening ports and 716 firewall rules without admin; found SMB and a MySQL database exposed to the network (medium) and RPC (low) |
+| `check this pc` | Read 51 listening ports and 716 firewall rules without admin; found SMB and a MySQL database exposed to the network (medium), RPC (low), and the firewall rules that let anyone reach MySQL and RPC |
 | `scan my network` | Found 7 devices and 8 findings on the home /24 |
 | LLM planning | Valid plans from `qwen2.5:3b`; about 84 s for the first call on CPU |
 | Model missing or Ollama down | Rule planner took over; nothing unsafe ran |
@@ -105,7 +105,7 @@ firewall rule allowing it in from anywhere.
 ## What I would add next
 
 - Approved one-click fixes for common findings (for example, binding a database to localhost).
-- Rating risky firewall rules; Windows Defender, update and RDP-configuration checks.
+- Rating per-program firewall rules (any port); Windows Defender, update and RDP-configuration checks.
 - Reading the firewall through PowerShell so any Windows language works.
 
 ## Scaling beyond one PC (design only)

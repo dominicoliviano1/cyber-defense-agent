@@ -17,8 +17,8 @@ every change.** A personal portfolio project.
 - **Checks** this PC (listening ports, firewall rules) and the local network (Nmap, three
   fixed scan profiles).
 - **Rates** findings with a fixed rule table (for example RDP exposed = high, SMB or a
-  database reachable from the LAN = medium) and flags new devices and newly opened ports
-  since the last scan.
+  database reachable from the LAN = medium), flags firewall rules that let anyone reach a
+  risky port, and flags new devices and newly opened ports since the last scan.
 - **Reports** in plain language: `report.html`, `report.md` and `findings.json`.
 - **Changes** things only with your approval: blocking an IP in Windows Firewall shows the
   exact `netsh` commands first, and can be undone.
@@ -139,14 +139,14 @@ Both `config\settings.yaml` and `config\scope.yaml` are git-ignored.
 
 ```powershell
 pip install -e ".[dev]"
-pytest          # 321 tests, no admin or network needed
+pytest          # 336 tests, no admin or network needed
 ruff check .
 ```
 
 ## Usage
 
 ```powershell
-cda run "check this pc"                 # listening ports + firewall rules
+cda run "check this pc"                 # listening ports + rated firewall rules
 cda run "scan my network"               # Nmap top 100 ports on your LAN
 cda run "what devices are on my network"
 cda run "scan 192.168.1.0/24 services"  # service and version detection

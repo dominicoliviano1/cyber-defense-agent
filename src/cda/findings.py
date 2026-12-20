@@ -53,6 +53,10 @@ PORT_RULES: dict[int, Rule] = {
                "Disable Remote Desktop if unused. Otherwise require Network Level "
                "Authentication, strong passwords, and allow it only from trusted hosts or a VPN."),
     5432: Rule("PostgreSQL database exposed", "medium", _DB),
+    5985: Rule("Windows Remote Management (WinRM) exposed", "medium",
+               "Disable WinRM if unused (Disable-PSRemoting); otherwise allow only admin hosts."),
+    5986: Rule("Windows Remote Management (WinRM) exposed", "medium",
+               "Disable WinRM if unused (Disable-PSRemoting); otherwise allow only admin hosts."),
     5900: Rule("VNC remote desktop exposed", "high",
                "Disable VNC if unused; otherwise set a strong password and allow only trusted hosts."),  # noqa: E501
     8080: Rule("Unencrypted web interface", "low", _WEB, requires_internet=True),
@@ -135,16 +139,54 @@ def _listening_findings(ports: list[ListeningPort]) -> list[Finding]:
 
 
 def _firewall_findings(rules: list[FirewallRule]) -> list[Finding]:
-    rule = Rule(
+    block = Rule(
         "Agent firewall block active",
         "info",
         "Undo this block when it is no longer needed.",
     )
-    return [
-        _finding(rule, THIS_PC, None, f"{r.name}: {r.direction} {r.action} {r.remote_ip}")
+    found = [
+        _finding(block, THIS_PC, None, f"{r.name}: {r.direction} {r.action} {r.remote_ip}")
         for r in rules
         if r.name.startswith(CDA_RULE_PREFIX)
     ]
+    return found + _open_firewall_findings(rules)
+
+
+def _open_firewall_findings(rules: list[FirewallRule]) -> list[Finding]:
+    """Enabled inbound Allow rules from any address on a port in PORT_RULES.
+
+    shortcut: rules for any port (typical per-program rules for games and apps) are not
+    rated; they are too common to be useful findings. Rate them if users ask for it.
+    """
+    by_port: dict[int, list[FirewallRule]] = {}
+    for r in rules:
+        if (r.enabled and r.direction == "In" and r.action == "Allow"
+                and r.remote_ip == "Any" and r.protocol in ("TCP", "Any")):  # fmt: skip
+            for port in _risky_ports(r.local_port):
+                by_port.setdefault(port, []).append(r)
+    found = []
+    for port, matched in sorted(by_port.items()):
+        service = PORT_RULES[port].title.removesuffix(" exposed")
+        rule = Rule(
+            f"Firewall allows {service} from any address",
+            PORT_RULES[port].severity,
+            "In Windows Defender Firewall, set this rule's remote address to Local subnet or "
+            "known hosts, or disable the rule if the service is not needed.",
+        )
+        names = "; ".join(f"{r.name} ({r.profiles or 'all profiles'})" for r in matched)
+        evidence = f"Inbound allow from Any to TCP port {port}: {names}"
+        found.append(_finding(rule, THIS_PC, port, evidence))
+    return found
+
+
+def _risky_ports(spec: str) -> set[int]:
+    """Ports from PORT_RULES named by a rule's LocalPort ("445", "135,445", "1000-2000")."""
+    ports: set[int] = set()
+    for part in spec.split(","):
+        low, _, high = part.strip().partition("-")
+        if low.isdigit() and (not high or high.isdigit()):
+            ports |= {p for p in PORT_RULES if int(low) <= p <= int(high or low)}
+    return ports
 
 
 # --- store ----------------------------------------------------------------------------

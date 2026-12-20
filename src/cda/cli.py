@@ -368,12 +368,9 @@ def describe(outcome: Outcome) -> list[str]:
         exposed = sum(p.address in ALL_INTERFACES for p in result)
         return [f"{head}: {len(result)} listening TCP port(s), {exposed} on all interfaces"]
     if outcome.tool == "list_firewall_rules":
-        kind = (
-            "CDA rule(s) (rules created by this tool)"
-            if outcome.args.get("cda_only")
-            else "rule(s)"
-        )
-        lines = [f"{head}: {len(result)} {kind}"]
+        if not outcome.args.get("cda_only"):
+            return [f"{head}: {len(result)} rule(s) checked; risky ones are listed under Findings"]
+        lines = [f"{head}: {len(result)} CDA rule(s) (rules created by this tool)"]
         lines += [f"    {r.name} ({r.direction} {r.action} {r.remote_ip})" for r in result[:15]]
         if len(result) > 15:
             lines.append(f"    ... and {len(result) - 15} more")

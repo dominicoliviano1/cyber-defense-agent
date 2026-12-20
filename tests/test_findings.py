@@ -2,6 +2,8 @@
 
 import json
 
+import pytest
+
 from cda.findings import FindingsStore, analyze
 from cda.policy import Outcome
 from cda.tools.local_inspect import FirewallRule, ListeningPort
@@ -93,6 +95,57 @@ def test_firewall_block_rules_are_info():
     (finding,) = analyze([Outcome(tool="list_firewall_rules", status="done", result=rules)])
     assert finding.severity == "info"
     assert "1.2.3.4" in finding.evidence
+
+
+def fw(name="Port 3306", port="3306", **kw):
+    values = dict(
+        name=name,
+        enabled=True,
+        direction="In",
+        action="Allow",
+        remote_ip="Any",
+        protocol="TCP",
+        local_port=port,
+        profiles="Domain,Private,Public",
+    )
+    values.update(kw)
+    return FirewallRule(**values)  # fmt: skip
+
+
+def firewall_findings(*rules):
+    return analyze([Outcome(tool="list_firewall_rules", status="done", result=list(rules))])
+
+
+def test_firewall_allow_from_anywhere_on_risky_port_is_flagged():
+    (finding,) = firewall_findings(fw(), fw(name="MySQL other", port="3306"))
+    assert finding.title == "Firewall allows MySQL database from any address"
+    assert (finding.host, finding.port, finding.severity) == ("this PC", 3306, "medium")
+    assert "Port 3306" in finding.evidence and "MySQL other" in finding.evidence  # grouped
+    assert "Domain,Private,Public" in finding.evidence
+
+
+@pytest.mark.parametrize(
+    ("spec", "ports"),
+    [("3389", [3389]), ("135,445", [135, 445]), ("1000-2000", [1433]), ("Any", []),
+     ("RPC", []), ("5985", [5985]), ("12345", [])],
+)  # fmt: skip
+def test_firewall_local_port_forms(spec, ports):
+    found = firewall_findings(fw(port=spec))
+    assert sorted(f.port for f in found) == ports
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"enabled": False}, {"action": "Block"}, {"direction": "Out"},
+     {"remote_ip": "LocalSubnet"}, {"remote_ip": "192.168.1.0/24"}, {"protocol": "UDP"}],
+)  # fmt: skip
+def test_firewall_rules_that_are_not_flagged(change):
+    assert firewall_findings(fw(**change)) == []
+
+
+def test_firewall_protocol_any_counts_as_tcp():
+    (finding,) = firewall_findings(fw(protocol="Any", port="3389"))
+    assert finding.severity == "high"
 
 
 # --- store ---------------------------------------------------------------------------

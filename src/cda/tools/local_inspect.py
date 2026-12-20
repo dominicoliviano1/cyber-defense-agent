@@ -73,7 +73,7 @@ class ListListeningPortsTool(Tool):
 
 
 class FirewallRulesArgs(StrictModel):
-    cda_only: bool = True  # only rules this agent created (name starts with CDA-)
+    cda_only: bool = False  # True = only rules this agent created (name starts with CDA-)
 
 
 class FirewallRule(BaseModel):
@@ -83,6 +83,8 @@ class FirewallRule(BaseModel):
     action: str
     remote_ip: str = ""
     protocol: str = ""
+    local_port: str = ""  # "3306", "135,445", "1000-2000", "Any", "RPC"...
+    profiles: str = ""
 
 
 SHOW_RULES_COMMAND = ["netsh", "advfirewall", "firewall", "show", "rule", "name=all"]
@@ -111,6 +113,8 @@ def parse_netsh_rules(text: str) -> list[FirewallRule]:
                 action=fields.get("action", ""),
                 remote_ip=fields.get("remoteip", ""),
                 protocol=fields.get("protocol", ""),
+                local_port=fields.get("localport", ""),
+                profiles=fields.get("profiles", ""),
             )
         )
     return rules
@@ -118,7 +122,7 @@ def parse_netsh_rules(text: str) -> list[FirewallRule]:
 
 class ListFirewallRulesTool(Tool):
     name = "list_firewall_rules"
-    description = "List Windows Firewall rules (by default only rules created by this agent)."
+    description = "List Windows Firewall rules (cda_only: only rules created by this agent)."
     args_schema = FirewallRulesArgs
     risk = "read"
 
