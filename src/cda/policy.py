@@ -48,6 +48,7 @@ class Outcome(BaseModel):
     reason: str = ""
     commands: list[list[str]] = Field(default_factory=list)
     result: Any = None
+    args: dict[str, Any] = Field(default_factory=dict)  # validated args of a run
 
 
 def console_approver(
@@ -119,7 +120,9 @@ class Policy:
             return Outcome(tool=tool.name, status="failed", reason=str(exc), commands=commands)
         if isinstance(result, ActionRecord):
             self.applied.append(result)
-        return Outcome(tool=tool.name, status="done", commands=commands, result=result)
+        return Outcome(
+            tool=tool.name, status="done", commands=commands, result=result, args=args.model_dump()
+        )
 
     def _undo(self, record: ActionRecord) -> Outcome:
         tool = self.registry.get(record.tool)
@@ -174,6 +177,10 @@ class Policy:
 
     def _log_outcome(self, action: str, args: dict[str, Any], outcome: Outcome) -> Outcome:
         if self.audit:
-            details = {"action": action, "args": args, **outcome.model_dump(mode="json")}
+            details = {
+                "action": action,
+                "args": args,
+                **outcome.model_dump(mode="json", exclude={"args"}),
+            }
             self.audit.record("tool_call", "system", details)
         return outcome

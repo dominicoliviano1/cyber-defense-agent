@@ -134,3 +134,13 @@ def test_unseal_missing_file_does_not_ask_for_passphrase(drive):
     result = runner.invoke(app, ["unseal", "engagements/<file>.cda", "--out", "x"], input="")
     assert result.exit_code == 2
     assert "File not found" in result.output
+
+
+def test_firewall_line_says_when_only_cda_rules_were_listed():
+    from cda.cli import describe
+    from cda.policy import Outcome
+
+    cda = Outcome(tool="list_firewall_rules", status="done", result=[], args={"cda_only": True})
+    every = Outcome(tool="list_firewall_rules", status="done", result=[], args={"cda_only": False})
+    assert "0 CDA rule(s)" in describe(cda)[0]
+    assert describe(every)[0].endswith(": 0 rule(s)")
