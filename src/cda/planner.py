@@ -36,6 +36,7 @@ class PlanResult(BaseModel):
     plan: Plan
     source: Literal["llm", "llm_retry", "rules"]
     errors: list[str] = Field(default_factory=list)  # why the LLM attempts failed
+    removed: list[ToolCall] = Field(default_factory=list)  # duplicate steps dropped
 
 
 # --- validation -----------------------------------------------------------------

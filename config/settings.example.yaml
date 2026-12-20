@@ -5,6 +5,8 @@ max_scan_addresses: 256       # 256 = one /24
 scan_timeout_seconds: 300
 nmap_path: nmap               # or "C:/Program Files (x86)/Nmap/nmap.exe" if not on PATH
 audit_log: logs/audit.jsonl   # hash-chained; check with: cda verify-log
+reports_dir: reports          # report.md, report.html, findings.json per run
+max_agents: 6                 # subagent cap per run (minimum 4)
 ollama_url: http://localhost:11434
 model: qwen2.5-coder:1.5b
 protected_ips:                # never firewall-blocked (add your gateway, DNS, etc.)

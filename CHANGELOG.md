@@ -1,5 +1,21 @@
 # Changelog
 
+## Phase 6: Findings, reports and subagents
+- `findings.py`: rule table (`PORT_RULES`) gives every finding its severity and
+  recommendation (RDP/Telnet/VNC/MongoDB high; SMB/FTP/databases medium; RPC/NetBIOS/HTTP
+  admin low; other open ports info). Local listeners count only on all interfaces.
+  `FindingsStore` dedupes, sorts most severe first, saves JSON.
+- `reporter.py`: `report.md`, `report.html` (standard library, everything escaped) and
+  `findings.json` per run in `reports/<timestamp>/`. Plain-language summary from the LLM
+  (sees only rule-made fields) with a rule-based fallback.
+- `agents.py`: ScanAgent (one per scan target), AnalysisAgent, RemediationAgent (change
+  steps, still behind the policy gate), ReportAgent; typed messages; `AgentPool` enforces
+  `max_agents` (default 6, minimum 4); spawns are audited.
+- Orchestrator: drops duplicate steps and top_ports scans covered by a services scan;
+  progress line before each step.
+- New settings: `reports_dir`, `max_agents`.
+- Not yet: "unexpected new open port" (needs a saved baseline to compare with).
+
 ## Phase 5: LLM planner and `cda run`
 - `planner.py`: `OllamaClient` (`/api/chat`, `stream: false`, JSON schema in `format`,
   temperature 0.1, 4096 context). `LLMPlanner` validates the plan (schema, known tools,

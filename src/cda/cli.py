@@ -11,10 +11,11 @@ import typer
 
 from cda.audit import AuditError, AuditLog, verify_log
 from cda.config import ConfigError, load_scope, load_settings
-from cda.models import ActionRecord
+from cda.models import ActionRecord, ToolCall
 from cda.orchestrator import Orchestrator
 from cda.planner import LLMPlanner, OllamaClient, RulePlanner, detect_home_network
 from cda.policy import Outcome, Policy, console_approver
+from cda.reporter import LLMSummarizer, RuleSummarizer, Summarizer
 from cda.tools import build_registry
 from cda.tools.nmap_scan import ScanResult
 
@@ -81,11 +82,13 @@ def run_command(
     registry = build_registry(settings, scope)
     home = detect_home_network(scope, settings.max_scan_addresses)
     rules = RulePlanner(home)
+    summarizer: Summarizer = RuleSummarizer()
     if no_llm:
         planner = rules
     else:
         client = OllamaClient(settings.ollama_url, settings.model)
         planner = LLMPlanner(client.chat, registry, rules, home)
+        summarizer = LLMSummarizer(client.chat)
         typer.echo(f"Planning with {settings.model} (this can take a minute on CPU)...")
 
     policy = Policy(registry, settings, approver=console_approver, apply=apply, audit=audit)
@@ -95,20 +98,42 @@ def run_command(
     else:
         typer.echo("Mode: APPLY. Every change shows its commands and asks for approval.")
 
-    orchestrator = Orchestrator(planner, policy, audit)
+    def progress(i: int, total: int, step: ToolCall) -> None:
+        typer.echo(f"\nRunning step {i}/{total}: {step.tool} {json.dumps(step.args)} ...")
+
+    orchestrator = Orchestrator(
+        planner,
+        policy,
+        audit,
+        summarizer=summarizer,
+        reports_dir=settings.reports_dir,
+        max_agents=settings.max_agents,
+        on_step=progress,
+    )
     planned = orchestrator.make_plan(goal)
     for error in planned.errors:
         typer.echo(f"LLM plan rejected: {error}")
     typer.echo(f"\nPlan ({planned.source}): {planned.plan.reasoning_summary}")
     for i, step in enumerate(planned.plan.steps, start=1):
         typer.echo(f"  {i}. {step.tool} {json.dumps(step.args)}")
+    for step in planned.removed:
+        typer.echo(f"  (skipped duplicate: {step.tool} {json.dumps(step.args)})")
 
     report = orchestrator.execute(goal, planned)
     for outcome in report.outcomes:
         typer.echo("")
         for line in describe(outcome):
             typer.echo(line)
-    typer.echo(f"\nAudit log: {settings.audit_log}")
+    if report.outcomes:
+        typer.echo(f"\nFindings ({len(report.findings)}):")
+        for f in report.findings:
+            where = f"{f.host}:{f.port}" if f.port is not None else f.host
+            typer.echo(f"  [{f.severity.upper()}] {f.title} - {where}")
+        typer.echo(f"\nSummary ({report.summary_source}): {report.summary}")
+        for path in report.report_paths:
+            if path.suffix == ".html":
+                typer.echo(f"Report: {path}  (also .md and findings.json in that folder)")
+    typer.echo(f"Audit log: {settings.audit_log}")
 
 
 def describe(outcome: Outcome) -> list[str]:

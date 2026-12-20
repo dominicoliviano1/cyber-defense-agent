@@ -52,7 +52,8 @@ def test_run_executes_plan_and_audits_everything(tmp_path, fake_proc, fake_host)
 
     assert [o.status for o in report.outcomes] == ["done", "refused", "dry_run"]
     assert len(fake_proc.calls) == 1  # only the in-scope scan ran
-    assert [(e["event"], e["actor"]) for e in events(log)] == [
+    core = {"goal", "plan", "tool_call"}
+    assert [(e["event"], e["actor"]) for e in events(log) if e["event"] in core] == [
         ("goal", "user"),
         ("plan", "llm"),
         ("tool_call", "system"),
@@ -88,6 +89,10 @@ def test_cli_run_with_rules(workdir, fake_proc):
     assert "Plan (rules)" in result.output
     assert "list_listening_ports" in result.output
     assert "list_firewall_rules" in result.output
+    assert "Running step 1/2" in result.output
+    assert "Findings (" in result.output
+    assert "Report: " in result.output
+    assert list((workdir / "reports").glob("*/report.html"))
     assert verify_log(workdir / "logs" / "audit.jsonl").ok
 
 

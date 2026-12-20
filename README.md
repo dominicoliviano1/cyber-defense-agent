@@ -10,8 +10,8 @@ and executes every action. **The LLM never runs commands, and a human approves e
 
 ## Status
 
-Phase 5 of 9: `cda run` works end to end (local LLM or rule planner, policy gate,
-audit log). Findings and reports come in phase 6.
+Phase 6 of 9: `cda run` plans, runs checks through the policy gate, rates findings with
+fixed rules, and writes `reports/<timestamp>/report.html`, `report.md` and `findings.json`.
 
 ## Usage
 
