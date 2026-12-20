@@ -2,7 +2,7 @@
 
 A Windows security assistant that uses a **local LLM** to plan checks, while plain Python
 code validates and runs every step. **The LLM never runs commands, and a human approves
-every change.** Built as a BSIT learning and portfolio project.
+every change.** A personal portfolio project.
 
 > **Authorized use only.** Only scan and change systems you own or have written permission
 > to test. This is not legal advice: check your obligations under the Philippine Data Privacy
@@ -10,8 +10,9 @@ every change.** Built as a BSIT learning and portfolio project.
 
 <!-- SCREENSHOT 1: docs/images/run-check-pc.png
      PowerShell window after:  .venv\Scripts\cda run "check this pc"
-     Show the plan, the findings list and the "Report:" line. -->
-![cda run "check this pc"](docs/images/run-check-pc.png)
+     Show the plan, the findings list and the "Report:" line.
+     Uncomment when the file exists:
+![cda run "check this pc"](docs/images/run-check-pc.png) -->
 
 ## What it does
 
@@ -31,8 +32,9 @@ every change.** Built as a BSIT learning and portfolio project.
 
 <!-- SCREENSHOT 2: docs/images/report.png
      The report.html from a "scan my network" run, opened in a browser.
-     Blur or crop IP addresses and hostnames you do not want public. -->
-![HTML report](docs/images/report.png)
+     Blur or crop IP addresses and hostnames you do not want public.
+     Uncomment when the file exists:
+![HTML report](docs/images/report.png) -->
 
 ## How it stays safe
 
@@ -53,7 +55,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 ## Quick start (Windows, Python 3.11+)
 
 ```powershell
-git clone https://github.com/<you>/cyber-defense-agent.git
+git clone https://github.com/dominicoliviano1/cyber-defense-agent.git
 cd cyber-defense-agent
 python -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -90,8 +92,9 @@ cda unseal engagements\<file>.cda --out unsealed\<name>
 
 <!-- SCREENSHOT 3 (or a GIF): docs/images/engage.gif
      .\launch.bat: consent question, review of one finding, the "Sealed:" line.
-     Use a test customer name, not a real one. -->
-![Portable engagement](docs/images/engage.gif)
+     Use a test customer name, not a real one.
+     Uncomment when the file exists:
+![Portable engagement](docs/images/engage.gif) -->
 
 ## Documentation
 
