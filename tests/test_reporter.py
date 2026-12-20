@@ -89,6 +89,7 @@ def test_llm_summary_used_when_valid():
     assert "high" in sent and "Remote Desktop" in sent
     assert "3389/tcp open" not in sent  # evidence text is not sent to the model
     assert "worth fixing soon" in chat.messages[0]["content"]
+    assert "never say the exposure is limited to this PC" in chat.messages[0]["content"]
 
 
 def test_llm_summary_falls_back_on_bad_output_or_error():

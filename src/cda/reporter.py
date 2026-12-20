@@ -91,7 +91,10 @@ class LLMSummarizer:
                 "severe items first. Match your wording to the severity: critical or high = "
                 "fix now; medium = worth fixing soon; low or info = review when convenient. "
                 "Never call medium, low or info items urgent or say they need immediate "
-                "attention. Do not change any severity and do not invent findings. "
+                "attention. Every 'exposed' finding means other devices on the network can "
+                "reach that service; 'this PC' only names the computer it runs on, so never "
+                "say the exposure is limited to this PC or only local. "
+                "Do not change any severity and do not invent findings. "
                 'Reply as JSON: {"summary": "..."}',
             },
             {"role": "user", "content": json.dumps(facts)},
