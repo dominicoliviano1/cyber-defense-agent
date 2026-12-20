@@ -45,27 +45,102 @@ every change.** A personal portfolio project.
 
 Details: [docs/architecture.md](docs/architecture.md).
 
-## Quick start (Windows, Python 3.11+)
+## Installation (Windows 10 or 11)
+
+### 1. Install the prerequisites
+
+- **Python 3.11 or newer** from [python.org](https://www.python.org/downloads/windows/).
+  In the installer, tick **"Add python.exe to PATH"**.
+- **Git** from [git-scm.com](https://git-scm.com/download/win) (default options are fine).
+
+Open a **new** PowerShell window and check both:
+
+```powershell
+python --version   # 3.11 or newer
+git --version
+```
+
+### 2. Get the code and install it
 
 ```powershell
 git clone https://github.com/dominicoliviano1/cyber-defense-agent.git
 cd cyber-defense-agent
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
-pytest                      # 321 tests, no admin or network needed
+pip install -e .
 ```
 
-Optional:
+If `Activate.ps1` fails with *"running scripts is disabled on this system"*, allow
+scripts for your user once, then run the activate line again:
 
-- [Nmap](https://nmap.org/download.html#windows) (current version) for network scans.
-- [Ollama](https://ollama.com) with a model, for example `ollama pull qwen2.5:3b`.
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
 
-Then create `config\settings.yaml` (see `config\settings.example.yaml`), for example:
+When the venv is active, your prompt starts with `(.venv)`. Activate it again in every new
+PowerShell window (or call `.venv\Scripts\cda` directly).
 
-```yaml
-model: qwen2.5:3b
-nmap_path: "C:/Program Files (x86)/Nmap/nmap.exe"
+### 3. First run (no Nmap or Ollama needed)
+
+```powershell
+cda run "check this pc" --no-llm
+```
+
+You should see the authorized-use notice, a plan, your listening ports and findings, and
+a `Report:` line. Open that `report.html` in a browser.
+
+### 4. Optional: network scans (Nmap)
+
+1. Install the current **Nmap for Windows** from [nmap.org](https://nmap.org/download.html#windows)
+   (include Npcap when asked).
+2. Open a new PowerShell window and run `nmap --version`.
+3. Try `cda run "what devices are on my network" --no-llm`.
+
+### 5. Optional: the local LLM (Ollama)
+
+1. Install [Ollama](https://ollama.com/download) and pull a model:
+   ```powershell
+   ollama pull qwen2.5:3b
+   ```
+2. Create your settings file from the example:
+   ```powershell
+   copy config\settings.example.yaml config\settings.yaml
+   ```
+3. In `config\settings.yaml`, set `model:` to the model you pulled (`qwen2.5:3b`).
+4. Run without `--no-llm`: `cda run "check this pc"`. The first answer can take a
+   minute or two on a CPU while the model loads.
+
+Without Ollama everything still works: the built-in rule planner and summary are used.
+
+### 6. Optional: your scope
+
+By default only private ranges (your home or office network) can be scanned. To narrow
+it, or to add an address you are authorized to test, copy the example and edit it:
+
+```powershell
+copy config\scope.example.yaml config\scope.yaml
+```
+
+Both `config\settings.yaml` and `config\scope.yaml` are git-ignored.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `running scripts is disabled on this system` | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then activate again |
+| `'cda' is not recognized` | Activate the venv (`.venv\Scripts\Activate.ps1`) or use `.venv\Scripts\cda` |
+| `program not found: nmap` | Open a new PowerShell window after installing Nmap, or set `nmap_path: "C:/Program Files (x86)/Nmap/nmap.exe"` in `config\settings.yaml` |
+| `LLM plan rejected` ... `404` | The model in `config\settings.yaml` is not pulled: run `ollama pull <model>` or change `model:` |
+| `LLM plan rejected` ... connection error | Start Ollama (open the Ollama app), or use `--no-llm` |
+| Scan crashes with `Assertion failed: htn.toclock_running` | Old Nmap 7.80: install the current version |
+| Firewall rule list is empty | Rule parsing needs English Windows (known limit) |
+
+### For developers
+
+```powershell
+pip install -e ".[dev]"
+pytest          # 321 tests, no admin or network needed
+ruff check .
 ```
 
 ## Usage
