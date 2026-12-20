@@ -1,5 +1,14 @@
 # Changelog
 
+## Phase 4: Audit log
+- `audit.py`: append-only JSONL log (timestamp, session id, event, actor, details) with a
+  SHA-256 hash chain; each entry stores the previous entry's hash. Entries are fsynced.
+- `verify_log` finds the first edited, deleted, inserted or reordered line.
+- `Policy` (optional `audit=`) logs every tool call outcome and every human approval decision.
+- `cda verify-log [PATH]` (exit 0 intact, 1 tampered, 2 missing). New dependency: typer.
+- New setting `audit_log` (default `logs/audit.jsonl`, git-ignored).
+- Known limit: removing lines from the very end leaves a valid shorter chain.
+
 ## Phase 3: Policy and approval gate
 - `policy.py`: `Policy.execute(ToolCall)` and `Policy.undo(record)` are the only path to a
   running tool. Order: allowlist, session limit, argument validation, target checks

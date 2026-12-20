@@ -20,6 +20,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from cda.audit import AuditLog
 from cda.config import Settings
 from cda.models import ActionRecord, ToolCall
 from cda.tools.base import Tool, ToolError
@@ -73,11 +74,13 @@ class Policy:
         settings: Settings,
         approver: Approver | None = None,
         apply: bool = False,
+        audit: AuditLog | None = None,
     ) -> None:
         self.registry = registry
         self.settings = settings
         self.approver = approver
         self.apply = apply
+        self.audit = audit
         self.actions_used = 0
         self.applied: list[ActionRecord] = []  # change records from this session, for undo
 
@@ -86,7 +89,14 @@ class Policy:
         return self.settings.dry_run or not self.apply
 
     def execute(self, call: ToolCall) -> Outcome:
-        """Check a call against policy and run it if allowed."""
+        """Check a call against policy, run it if allowed, and audit the outcome."""
+        return self._log_outcome("run", call.args, self._execute(call))
+
+    def undo(self, record: ActionRecord) -> Outcome:
+        """Revert an applied change. Undo is a change too, so it passes the same gate."""
+        return self._log_outcome("undo", record.args, self._undo(record))
+
+    def _execute(self, call: ToolCall) -> Outcome:
         tool = self.registry.get(call.tool)
         refused = self._precheck(call.tool, tool)
         if refused:
@@ -111,8 +121,7 @@ class Policy:
             self.applied.append(result)
         return Outcome(tool=tool.name, status="done", commands=commands, result=result)
 
-    def undo(self, record: ActionRecord) -> Outcome:
-        """Revert an applied change. Undo is a change too, so it passes the same gate."""
+    def _undo(self, record: ActionRecord) -> Outcome:
         tool = self.registry.get(record.tool)
         refused = self._precheck(record.tool, tool)
         if refused:
@@ -154,8 +163,17 @@ class Policy:
             reason = f"'{tool.name}' needs administrator rights; re-run from an elevated terminal"
             return Outcome(tool=tool.name, status="refused", reason=reason, commands=commands)
         request = ApprovalRequest(tool=tool.name, action=action, args=args, commands=commands)
-        if self.approver is None or not self.approver(request):
+        approved = self.approver is not None and self.approver(request)
+        if self.audit:
+            self.audit.record("approval", "user", {**request.model_dump(), "approved": approved})
+        if not approved:
             return Outcome(
                 tool=tool.name, status="rejected", reason="not approved", commands=commands
             )
         return None
+
+    def _log_outcome(self, action: str, args: dict[str, Any], outcome: Outcome) -> Outcome:
+        if self.audit:
+            details = {"action": action, "args": args, **outcome.model_dump(mode="json")}
+            self.audit.record("tool_call", "system", details)
+        return outcome

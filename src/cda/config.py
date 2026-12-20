@@ -34,6 +34,7 @@ class Settings(StrictModel):
     max_scan_addresses: int = Field(default=256, ge=1)  # 256 = one /24
     scan_timeout_seconds: float = Field(default=300, gt=0)
     nmap_path: str = Field(default="nmap", min_length=1)  # or full path to nmap.exe
+    audit_log: Path = Path("logs/audit.jsonl")
     ollama_url: str = "http://localhost:11434"
     model: str = "qwen2.5-coder:1.5b"
     protected_ips: list[IPNetwork] = Field(default_factory=list)  # never blocked

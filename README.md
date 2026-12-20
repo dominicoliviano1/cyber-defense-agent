@@ -10,8 +10,8 @@ and executes every action. **The LLM never runs commands, and a human approves e
 
 ## Status
 
-Phase 3 of 9 (tools plus the policy engine and approval gate). There is no CLI yet
-(phase 5).
+Phase 4 of 9 (tools, policy engine and approval gate, hash-chained audit log).
+`cda run` comes in phase 5.
 
 ## Safety switches
 
@@ -30,6 +30,16 @@ python -m venv .venv
 pip install -e ".[dev]"
 pytest
 ruff check .
+```
+
+## Audit log
+
+Every tool call and approval decision is appended to `logs/audit.jsonl`. Each line
+contains the SHA-256 of the line before it, so edits are detectable:
+
+```powershell
+cda verify-log            # uses audit_log from config/settings.yaml
+cda verify-log path\to\audit.jsonl
 ```
 
 ## Scope
