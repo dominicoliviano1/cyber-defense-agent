@@ -92,7 +92,7 @@ def test_system_prompt_lists_tools_and_network(registry):
 
 def test_pick_home_network_uses_gateway_adapter_in_scope():
     adapters = [
-        ("26.12.81.175", "255.0.0.0"),  # VPN with a public range: out of scope
+        ("26.1.2.3", "255.0.0.0"),  # VPN with a public range: out of scope
         ("169.254.4.152", "255.255.0.0"),
         ("192.168.1.14", "255.255.255.0"),
     ]
