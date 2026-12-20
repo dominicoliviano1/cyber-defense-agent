@@ -28,7 +28,7 @@ def test_always_uses_shell_false(monkeypatch):
 
     def fake_run(args, **kwargs):
         seen.update(kwargs)
-        return subprocess.CompletedProcess(args, 0, "", "")
+        return subprocess.CompletedProcess(args, 0, b"", b"")
 
     monkeypatch.setattr(proc.subprocess, "run", fake_run)
     proc.run(["netsh", "advfirewall", "show", "currentprofile"])
@@ -56,3 +56,9 @@ def test_timeout_raises_proc_error():
 def test_missing_program_raises_proc_error():
     with pytest.raises(proc.ProcError, match="not found"):
         proc.run(["cda-no-such-program-xyz"])
+
+
+def test_decode_prefers_utf8_and_falls_back():
+    assert proc.decode("McAfee® 腾讯".encode()) == "McAfee® 腾讯"
+    assert proc.decode(b"caf\x82") in ("café", "caf\x82", "caf\ufffd")  # cp437 é, not utf-8
+    assert proc.decode(b"") == ""

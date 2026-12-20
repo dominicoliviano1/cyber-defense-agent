@@ -128,3 +128,9 @@ def test_unseal_wrong_passphrase(drive):
     assert result.exit_code == 1
     assert "wrong passphrase" in result.output
     assert not out.exists()
+
+
+def test_unseal_missing_file_does_not_ask_for_passphrase(drive):
+    result = runner.invoke(app, ["unseal", "engagements/<file>.cda", "--out", "x"], input="")
+    assert result.exit_code == 2
+    assert "File not found" in result.output

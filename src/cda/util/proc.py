@@ -7,6 +7,7 @@ captured. Text from the LLM or the user must never become a shell string.
 from __future__ import annotations
 
 import subprocess  # noqa: S404 - this module is the single, audited wrapper
+import sys
 from collections.abc import Sequence
 
 DEFAULT_TIMEOUT = 60.0
@@ -32,12 +33,10 @@ def run(args: Sequence[str], timeout: float = DEFAULT_TIMEOUT) -> subprocess.Com
         raise ValueError("timeout must be positive")
 
     try:
-        return subprocess.run(  # noqa: S603 - shell=False with a validated arg list
+        raw = subprocess.run(  # noqa: S603 - shell=False with a validated arg list
             list(args),
             shell=False,
             capture_output=True,
-            text=True,
-            errors="replace",  # netsh/nmap output may not be UTF-8 on Windows
             timeout=timeout,
             check=False,
         )
@@ -45,3 +44,14 @@ def run(args: Sequence[str], timeout: float = DEFAULT_TIMEOUT) -> subprocess.Com
         raise ProcError(f"program not found: {args[0]}") from None
     except subprocess.TimeoutExpired:
         raise ProcError(f"{args[0]} timed out after {timeout} s") from None
+    return subprocess.CompletedProcess(
+        raw.args, raw.returncode, decode(raw.stdout), decode(raw.stderr)
+    )
+
+
+def decode(data: bytes) -> str:
+    """UTF-8 if the bytes are valid UTF-8 (netsh often is), else the console code page."""
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data.decode("oem" if sys.platform == "win32" else "latin-1", errors="replace")

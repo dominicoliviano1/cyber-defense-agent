@@ -162,6 +162,9 @@ def unseal_command(
     ),
 ) -> None:
     """Decrypt an engagement file into a folder (audit log, reports, findings)."""
+    if not file.is_file():
+        typer.echo(f"File not found: {file}", err=True)
+        raise typer.Exit(2)
     passphrase = typer.prompt("Passphrase", hide_input=True)
     try:
         data = decrypt(file.read_bytes(), passphrase)
@@ -366,6 +369,8 @@ def describe(outcome: Outcome) -> list[str]:
         return [f"{head}: {len(result)} listening TCP port(s), {exposed} on all interfaces"]
     if outcome.tool == "list_firewall_rules":
         lines = [f"{head}: {len(result)} rule(s)"]
-        lines += [f"    {r.name} ({r.direction} {r.action} {r.remote_ip})" for r in result]
+        lines += [f"    {r.name} ({r.direction} {r.action} {r.remote_ip})" for r in result[:15]]
+        if len(result) > 15:
+            lines.append(f"    ... and {len(result) - 15} more")
         return lines
     return [f"{head}: {result}"]
