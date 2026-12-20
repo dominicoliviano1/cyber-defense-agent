@@ -10,8 +10,23 @@ and executes every action. **The LLM never runs commands, and a human approves e
 
 ## Status
 
-Phase 4 of 9 (tools, policy engine and approval gate, hash-chained audit log).
-`cda run` comes in phase 5.
+Phase 5 of 9: `cda run` works end to end (local LLM or rule planner, policy gate,
+audit log). Findings and reports come in phase 6.
+
+## Usage
+
+```powershell
+cda run "check this pc"                 # listening ports + firewall rules
+cda run "scan my network"               # nmap top 100 ports on your LAN
+cda run "what devices are on my network"
+cda run "block 192.168.1.99"            # previewed only (dry run)
+cda run "block 192.168.1.99" --apply    # needs dry_run: false, admin, and typing yes
+cda run "scan my network" --no-llm      # skip Ollama, use the rule planner
+```
+
+The LLM needs [Ollama](https://ollama.com) running and the model from `config/settings.yaml`
+pulled (default `qwen2.5-coder:1.5b`: `ollama pull qwen2.5-coder:1.5b`). If Ollama is down,
+the model is missing, or its plan is invalid twice, the rule planner takes over.
 
 ## Safety switches
 

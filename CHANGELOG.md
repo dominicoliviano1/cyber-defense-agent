@@ -1,5 +1,16 @@
 # Changelog
 
+## Phase 5: LLM planner and `cda run`
+- `planner.py`: `OllamaClient` (`/api/chat`, `stream: false`, JSON schema in `format`,
+  temperature 0.1, 4096 context). `LLMPlanner` validates the plan (schema, known tools,
+  each tool's args), retries once with the error fed back, then falls back to `RulePlanner`.
+- `RulePlanner`: deterministic plans for "scan my network", "what devices are on my
+  network", "scan <ip/cidr> services", "check this pc", "block <ip>".
+- Home network detection: the in-scope network of the adapter holding the default gateway.
+- `orchestrator.py`: goal -> plan -> policy, audited (`goal`, `plan`, `tool_call`, `approval`).
+- `cda run "<goal>" [--apply] [--no-llm]`. New dependency: httpx.
+- Optional real-Ollama test: `CDA_OLLAMA_TEST=1` (model via `CDA_OLLAMA_MODEL`).
+
 ## Phase 4: Audit log
 - `audit.py`: append-only JSONL log (timestamp, session id, event, actor, details) with a
   SHA-256 hash chain; each entry stores the previous entry's hash. Entries are fsynced.
