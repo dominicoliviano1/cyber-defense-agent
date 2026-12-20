@@ -13,6 +13,8 @@ authors = [{ name = "Dominic Oliviano" }]
 dependencies = [
     "pydantic>=2.5",
     "pyyaml>=6.0",
+    "psutil>=5.9",
+    "defusedxml>=0.7",
 ]
 
 [project.optional-dependencies]
@@ -33,7 +35,9 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S"]
+# S104 flags any "0.0.0.0" string; we compare addresses, we never bind sockets.
+ignore = ["S104"]
 
 [tool.ruff.lint.per-file-ignores]
 # assert is how pytest works; subprocess use in tests is intentional
-"tests/*" = ["S101", "S104", "S603"]
+"tests/*" = ["S101", "S603"]

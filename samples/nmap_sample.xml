@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic sample for tests. Not a real scan: addresses and MACs are made up. -->
+<!DOCTYPE nmaprun>
+<nmaprun scanner="nmap" args="nmap -sT -sV --top-ports 100 -T3 -oX - 192.168.1.0/24" start="1766200000" version="7.95" xmloutputversion="1.05">
+<scaninfo type="connect" protocol="tcp" numservices="100" services="7,9,13,21-23,25-26,37,53,79-81,88,106,110-111,113,119,135,139,143-144,179,199,389,427,443-445,465,513-515,543-544,548,554,587,631,646,873,990,993,995,1025-1029,1110,1433,1720,1723,1755,1900,2000-2001,2049,2121,2717,3000,3128,3306,3389,3986,4899,5000,5009,5051,5060,5101,5190,5357,5432,5631,5666,5800,5900,6000-6001,6646,7070,8000,8008-8009,8080-8081,8443,8888,9100,9999-10000,32768,49152-49157"/>
+<host starttime="1766200001" endtime="1766200030">
+  <status state="up" reason="arp-response" reason_ttl="0"/>
+  <address addr="192.168.1.1" addrtype="ipv4"/>
+  <address addr="00:11:22:33:44:55" addrtype="mac" vendor="ExampleRouter"/>
+  <hostnames><hostname name="router.lan" type="PTR"/></hostnames>
+  <ports>
+    <extraports state="closed" count="97"><extrareasons reason="conn-refused" count="97"/></extraports>
+    <port protocol="tcp" portid="53"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="domain" product="dnsmasq" version="2.89" method="probed" conf="10"/></port>
+    <port protocol="tcp" portid="80"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="http" product="lighttpd" method="probed" conf="10"/></port>
+    <port protocol="tcp" portid="23"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="telnet" method="table" conf="3"/></port>
+  </ports>
+</host>
+<host starttime="1766200001" endtime="1766200030">
+  <status state="up" reason="arp-response" reason_ttl="0"/>
+  <address addr="192.168.1.20" addrtype="ipv4"/>
+  <address addr="66:77:88:99:AA:BB" addrtype="mac"/>
+  <hostnames/>
+  <ports>
+    <extraports state="filtered" count="96"><extrareasons reason="no-response" count="96"/></extraports>
+    <port protocol="tcp" portid="135"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="msrpc" product="Microsoft Windows RPC" method="probed" conf="10"/></port>
+    <port protocol="tcp" portid="139"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="netbios-ssn" product="Microsoft Windows netbios-ssn" method="probed" conf="10"/></port>
+    <port protocol="tcp" portid="445"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="microsoft-ds" method="table" conf="3"/></port>
+    <port protocol="tcp" portid="3389"><state state="open" reason="syn-ack" reason_ttl="0"/><service name="ms-wbt-server" product="Microsoft Terminal Services" method="probed" conf="10"/></port>
+  </ports>
+</host>
+<host starttime="1766200001" endtime="1766200030">
+  <status state="down" reason="no-response" reason_ttl="0"/>
+  <address addr="192.168.1.30" addrtype="ipv4"/>
+</host>
+<runstats><finished time="1766200030" timestr="Sun Dec 20 10:47:10 2026" elapsed="30.00" summary="Nmap done; 256 IP addresses (2 hosts up) scanned in 30.00 seconds" exit="success"/><hosts up="2" down="254" total="256"/></runstats>
+</nmaprun>

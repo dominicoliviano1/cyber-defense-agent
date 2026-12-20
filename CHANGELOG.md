@@ -1,5 +1,16 @@
 # Changelog
 
+## Phase 2: Tools
+- Tool base class (`name`, `args_schema`, `risk`, `run`, `undo`) and registry (the allowlist).
+- `nmap_scan` (read): three fixed profiles, scope + size checks, `-oX -` parsed with
+  defusedxml; synthetic `samples/nmap_sample.xml`. New setting `nmap_path`.
+- `list_listening_ports` (read): psutil, flags FTP/Telnet/SMB/RDP on all interfaces.
+- `list_firewall_rules` (read): parses `netsh ... show rule name=all`, CDA- rules by default.
+- `block_ip` (change): inbound + outbound rule `CDA-BLOCK-<ip>-<UTC time>`, refuses loopback,
+  special, protected, own and gateway IPs (fails closed if the gateway can't be read),
+  requires admin, rolls back a half-applied block; `undo` only deletes CDA-BLOCK rules.
+- New dependencies: psutil, defusedxml.
+
 ## Phase 1: Foundations
 - `util/validation.py`: IP / CIDR / target parsing, network size cap, public-IP check,
   `check_blockable` (refuses loopback, unspecified, multicast, link-local, protected IPs).

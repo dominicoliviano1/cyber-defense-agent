@@ -10,8 +10,11 @@ and executes every action. **The LLM never runs commands, and a human approves e
 
 ## Status
 
-Phase 1 of 9 (foundations: input validation, safe subprocess wrapper, admin check,
-config and scope loading, data models). See `CHANGELOG.md`.
+Phase 2 of 9 (tools: nmap scan, listening ports, firewall rules, block/unblock IP).
+There is no CLI or approval prompt yet (phase 3 and 5). See `CHANGELOG.md`.
+
+Scanning needs [Nmap for Windows](https://nmap.org/download.html#windows); set `nmap_path`
+in `config/settings.yaml` if `nmap` is not on your PATH.
 
 ## Setup (Windows, Python 3.11+)
 
