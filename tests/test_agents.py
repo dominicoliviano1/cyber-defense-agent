@@ -29,7 +29,7 @@ class FakePlanner:
         return PlanResult(plan=Plan(reasoning_summary="test", steps=self.steps), source="rules")
 
 
-def make(tmp_path, *steps, max_agents=6, on_step=None):
+def make(tmp_path, *steps, max_agents=6, on_step=None, baseline_path=None):
     settings = Settings(max_agents=max_agents)
     audit = AuditLog(tmp_path / "audit.jsonl")
     policy = Policy(build_registry(settings, default_scope()), settings, audit=audit)
@@ -41,6 +41,7 @@ def make(tmp_path, *steps, max_agents=6, on_step=None):
         reports_dir=tmp_path / "reports",
         max_agents=max_agents,
         on_step=on_step,
+        baseline_path=baseline_path,
     )
 
 
@@ -121,3 +122,15 @@ def test_dedupe_drops_top_ports_when_services_covers_it():
     kept, removed = dedupe_steps(steps)
     assert kept == [steps[1], steps[2], steps[4]]
     assert removed == [steps[0], steps[3]]
+
+
+def test_second_scan_flags_new_open_port(tmp_path, fake_proc):
+    baseline = tmp_path / "reports" / "baseline.json"
+    fake_proc.queue(stdout=SAMPLE_XML)
+    first = make(tmp_path, scan_call("192.168.1.0/24"), baseline_path=baseline).run("scan")
+    assert not any("since last scan" in f.title for f in first.findings)
+
+    fake_proc.queue(stdout=SAMPLE_XML.replace('portid="80"', 'portid="8081"'))
+    second = make(tmp_path, scan_call("192.168.1.0/24"), baseline_path=baseline).run("scan")
+    new = [(f.host, f.port, f.severity) for f in second.findings if "since last scan" in f.title]
+    assert new == [("192.168.1.1", 8081, "medium")]

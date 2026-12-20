@@ -89,6 +89,7 @@ class Orchestrator:
         reports_dir: Path | None = None,
         max_agents: int = 6,
         on_step: OnStep | None = None,
+        baseline_path: Path | None = None,
     ) -> None:
         self.planner = planner
         self.policy = policy
@@ -97,6 +98,7 @@ class Orchestrator:
         self.reports_dir = reports_dir
         self.max_agents = max_agents
         self.on_step = on_step
+        self.baseline_path = baseline_path
         self._done = 0
         self._total = 0
 
@@ -124,7 +126,7 @@ class Orchestrator:
         pool = AgentPool(self.max_agents, on_spawn=self._log_spawn)
         read, change = self._split(steps)
         # Core agents first, so the remaining capacity is what scan agents may use.
-        analysis = pool.spawn(AnalysisAgent, store=store)
+        analysis = pool.spawn(AnalysisAgent, store=store, baseline_path=self.baseline_path)
         reporter = pool.spawn(
             ReportAgent, store=store, summarizer=self.summarizer, reports_dir=self.reports_dir
         )

@@ -19,11 +19,12 @@ from typing import ClassVar, Literal
 
 from pydantic import BaseModel, Field
 
-from cda.findings import FindingsStore, analyze
+from cda.findings import FindingsStore, analyze, compare_baseline, load_baseline, save_baseline
 from cda.models import Finding, ToolCall
 from cda.planner import PlanResult
 from cda.policy import Outcome
 from cda.reporter import ReportData, RuleSummarizer, Summarizer, write_report
+from cda.tools.nmap_scan import ScanResult
 
 Execute = Callable[[ToolCall], Outcome]
 
@@ -98,13 +99,23 @@ class RemediationAgent(ScanAgent):
 class AnalysisAgent(Agent):
     kind = "analysis"
 
-    def __init__(self, name: str, store: FindingsStore) -> None:
+    def __init__(self, name: str, store: FindingsStore, baseline_path: Path | None = None) -> None:
         super().__init__(name)
         self.store = store
+        self.baseline_path = baseline_path
 
     def run(self, task: AnalysisTask) -> AnalysisDone:
         before = len(self.store.all())
         self.store.add(analyze(task.outcomes))
+        scans = [
+            o.result
+            for o in task.outcomes
+            if o.status == "done" and isinstance(o.result, ScanResult)
+        ]  # noqa: E501
+        if self.baseline_path and scans:
+            changes, baseline = compare_baseline(scans, load_baseline(self.baseline_path))
+            self.store.add(changes)
+            save_baseline(self.baseline_path, baseline)
         return AnalysisDone(agent=self.name, new_findings=len(self.store.all()) - before)
 
 

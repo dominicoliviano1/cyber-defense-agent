@@ -6,6 +6,7 @@ scan_timeout_seconds: 300
 nmap_path: nmap               # or "C:/Program Files (x86)/Nmap/nmap.exe" if not on PATH
 audit_log: logs/audit.jsonl   # hash-chained; check with: cda verify-log
 reports_dir: reports          # report.md, report.html, findings.json per run
+baseline_file: reports/baseline.json  # last scan, to flag new devices and new open ports
 max_agents: 6                 # subagent cap per run (minimum 4)
 ollama_url: http://localhost:11434
 model: qwen2.5-coder:1.5b

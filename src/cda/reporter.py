@@ -60,7 +60,7 @@ class RuleSummarizer:
         text = f"{len(findings)} finding(s): {counts}. "
         if worst.severity in ("critical", "high", "medium"):
             where = f"{worst.host}:{worst.port}" if worst.port else worst.host
-            text += f"Most urgent: {worst.title} on {where} ({worst.severity}). "
+            text += f"Most severe: {worst.title} on {where} ({worst.severity}). "
             text += "Start with the most severe items; each has a recommended fix below."
         else:
             text += "Nothing urgent; review the items below when convenient."

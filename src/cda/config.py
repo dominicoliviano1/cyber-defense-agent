@@ -36,6 +36,7 @@ class Settings(StrictModel):
     nmap_path: str = Field(default="nmap", min_length=1)  # or full path to nmap.exe
     audit_log: Path = Path("logs/audit.jsonl")
     reports_dir: Path = Path("reports")
+    baseline_file: Path = Path("reports/baseline.json")  # last scan, for "what changed"
     max_agents: int = Field(default=6, ge=4)  # scan agents + analysis, remediation, report
     ollama_url: str = "http://localhost:11434"
     model: str = "qwen2.5-coder:1.5b"

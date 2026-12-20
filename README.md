@@ -10,8 +10,10 @@ and executes every action. **The LLM never runs commands, and a human approves e
 
 ## Status
 
-Phase 6 of 9: `cda run` plans, runs checks through the policy gate, rates findings with
-fixed rules, and writes `reports/<timestamp>/report.html`, `report.md` and `findings.json`.
+Phase 7 of 9: `cda run` plans, runs checks through the policy gate, rates findings with
+fixed rules, flags changes since the last scan, and writes `reports/<timestamp>/report.html`,
+`report.md` and `findings.json`. `cda engage` is the portable customer-visit flow with an
+encrypted log; see [docs/portable.md](docs/portable.md).
 
 ## Usage
 
@@ -22,6 +24,8 @@ cda run "what devices are on my network"
 cda run "block 192.168.1.99"            # previewed only (dry run)
 cda run "block 192.168.1.99" --apply    # needs dry_run: false, admin, and typing yes
 cda run "scan my network" --no-llm      # skip Ollama, use the rule planner
+cda engage                              # customer visit: consent, accept/reject, encrypted log
+cda unseal engagements\x.cda --out unsealed\x   # open an encrypted engagement file
 ```
 
 The LLM needs [Ollama](https://ollama.com) running and the model from `config/settings.yaml`

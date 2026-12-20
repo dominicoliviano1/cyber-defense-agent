@@ -60,7 +60,8 @@ def test_rule_summary_counts_and_names_most_urgent():
     result = RuleSummarizer().summarize([RDP, SMB])
     assert result.source == "rules"
     assert "1 high" in result.text and "1 medium" in result.text
-    assert "Remote Desktop" in result.text
+    assert "Most severe: Remote Desktop" in result.text
+    assert "urgent" not in result.text.lower()
 
 
 def test_rule_summary_with_no_findings():

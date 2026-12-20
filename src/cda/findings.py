@@ -176,3 +176,64 @@ class FindingsStore:
     def save(self, path: Path) -> None:
         data = [f.model_dump(mode="json") for f in self.all()]
         path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+# --- baseline -------------------------------------------------------------------------
+
+# host -> open ports from the last port scan; None = seen, but ports unknown (discover scan).
+Baseline = dict[str, list[int] | None]
+
+NEW_PORT = Rule(
+    "New open port since last scan",
+    "medium",
+    "A port opened since the last scan. Confirm the owner expects this service; close it if not.",
+)
+NEW_DEVICE = Rule(
+    "New device since last scan",
+    "info",
+    "Confirm this device belongs on the network.",
+)
+
+
+def compare_baseline(
+    results: list[ScanResult], baseline: Baseline
+) -> tuple[list[Finding], Baseline]:
+    """Findings for what changed since ``baseline``, and the updated baseline.
+
+    The first scan (empty baseline) only records. Hosts missing today stay in the
+    baseline, because devices are often just switched off.
+    """
+    found: list[Finding] = []
+    updated: Baseline = dict(baseline)
+    for result in results:
+        ports_known = result.profile != "discover"
+        for host in result.hosts:
+            if host.status != "up":
+                continue
+            open_ports = sorted(p.port for p in host.ports if p.state == "open")
+            if baseline and host.address not in baseline:
+                evidence = f"{host.address} was not seen in the previous scan"
+                found.append(_finding(NEW_DEVICE, host.address, None, evidence))
+            elif ports_known and baseline.get(host.address) is not None:
+                for port in sorted(set(open_ports) - set(baseline[host.address] or [])):
+                    evidence = f"{port} open on {host.address}; closed in the previous scan"
+                    found.append(_finding(NEW_PORT, host.address, port, evidence))
+            if ports_known:
+                updated[host.address] = open_ports
+            else:
+                updated.setdefault(host.address, None)
+    return found, updated
+
+
+def load_baseline(path: Path) -> Baseline:
+    """Missing or unreadable baseline counts as a first scan."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def save_baseline(path: Path, baseline: Baseline) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(baseline, indent=2, sort_keys=True), encoding="utf-8")

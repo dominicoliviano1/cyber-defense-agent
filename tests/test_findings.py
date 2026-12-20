@@ -113,3 +113,56 @@ def test_store_dedupes_sorts_counts_and_saves(tmp_path):
     store.save(path)
     saved = json.loads(path.read_text(encoding="utf-8"))
     assert [f["port"] for f in saved] == [3389, 445, 53]
+
+
+# --- baseline: what changed since the last scan --------------------------------------
+
+
+def result(profile, *hosts):
+    return ScanResult(target="192.168.1.0/24", profile=profile, hosts=list(hosts))
+
+
+def test_first_scan_only_records_the_baseline():
+    from cda.findings import compare_baseline
+
+    found, baseline = compare_baseline(
+        [result("top_ports", host("192.168.1.20", (3389, "open", "rdp"), (23, "closed", "")))], {}
+    )
+    assert found == []
+    assert baseline == {"192.168.1.20": [3389]}
+
+
+def test_new_open_port_is_medium_and_new_device_is_info():
+    from cda.findings import compare_baseline
+
+    before = {"192.168.1.20": [3389], "192.168.1.50": [22]}  # .50 is offline today
+    found, after = compare_baseline(
+        [
+            result(
+                "top_ports",
+                host("192.168.1.20", (3389, "open", "rdp"), (445, "open", "smb")),
+                host("192.168.1.30", (80, "open", "http")),
+            )
+        ],
+        before,
+    )
+    summary = {(f.host, f.port, f.severity) for f in found}
+    assert summary == {("192.168.1.20", 445, "medium"), ("192.168.1.30", None, "info")}
+    assert {f.title for f in found} == {
+        "New open port since last scan",
+        "New device since last scan",
+    }
+    assert after == {"192.168.1.20": [445, 3389], "192.168.1.30": [80], "192.168.1.50": [22]}
+
+
+def test_discover_scans_do_not_fake_new_ports():
+    from cda.findings import compare_baseline
+
+    before = {"192.168.1.20": [3389]}
+    found, after = compare_baseline(
+        [result("discover", host("192.168.1.20"), host("192.168.1.9"))], before
+    )
+    assert [(f.host, f.title) for f in found] == [("192.168.1.9", "New device since last scan")]
+    assert after == {"192.168.1.20": [3389], "192.168.1.9": None}  # ports unknown for .9
+    found, _ = compare_baseline([result("top_ports", host("192.168.1.9", (80, "open", "")))], after)
+    assert found == []  # no port list to compare against yet

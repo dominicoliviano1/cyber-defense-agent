@@ -1,5 +1,21 @@
 # Changelog
 
+## Phase 7: Portable offline mode and encrypted log
+- `util/crypto.py`: AES-256-GCM, key from passphrase via scrypt (n=2^15); salt and nonce
+  stored with the file, passphrase never stored; header authenticated. Folder pack/unpack
+  with path-escape protection.
+- `cda engage`: written-consent check, customer name, passphrase; checks run in a temp
+  folder on the host; customer accepts/rejects each finding; internet-needing fixes ask for
+  separate consent; everything sealed into `engagements/engagement-<time>.cda`; temp folder
+  always deleted. Decisions are recorded, fixes are applied by hand.
+- `cda unseal FILE --out DIR`: decrypt and extract (wrong passphrase or tampering fails).
+- `launch.bat`: no autorun; relative paths; bundled `python\`, `nmap\`, `ollama\` used if
+  present; `python -m cda` support. Drive setup in `docs/portable.md`.
+- Baseline: `cda run` flags new open ports (medium) and new devices (info) since the
+  previous scan (`baseline_file`, default `reports/baseline.json`).
+- Fixes: removed the old 4-port "risky" flag (findings rules are the one source);
+  severity-aware summaries (no "urgent" for medium/low). New dependency: cryptography.
+
 ## Phase 6: Findings, reports and subagents
 - `findings.py`: rule table (`PORT_RULES`) gives every finding its severity and
   recommendation (RDP/Telnet/VNC/MongoDB high; SMB/FTP/databases medium; RPC/NetBIOS/HTTP

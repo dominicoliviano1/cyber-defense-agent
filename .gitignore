@@ -27,3 +27,8 @@ scans/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Encrypted engagement files and unsealed copies
+engagements/
+*.cda
+unsealed/
