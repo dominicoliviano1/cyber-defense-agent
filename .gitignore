@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and local config (only the *.example.yaml files are committed)
+.env
+config/scope.yaml
+config/settings.yaml
+
+# Logs, scan results, reports: never commit
+*.log
+logs/
+audit/
+reports/
+scans/
+*.jsonl
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
