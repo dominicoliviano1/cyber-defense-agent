@@ -1,5 +1,13 @@
 # Changelog
 
+## Phase 8: Documentation
+- `docs/architecture.md`: components, data flow, spec safety rules mapped to code and tests,
+  trust boundaries, stored data, subagents.
+- `docs/system-requirements.md`: requirements, versions used, measured timings, known issues.
+- `docs/proposal.md`: thesis-style draft (problem, objectives, scope, methodology, design,
+  testing with real results, limitations); literature and references left for the author.
+- Final README with screenshot placeholders (`docs/images/`).
+
 ## Phase 7: Portable offline mode and encrypted log
 - `util/crypto.py`: AES-256-GCM, key from passphrase via scrypt (n=2^15); salt and nonce
   stored with the file, passphrase never stored; header authenticated. Folder pack/unpack
