@@ -85,6 +85,7 @@ class BlockIpTool(Tool):
     description = "Block all traffic to and from one IP in Windows Firewall. Needs approval."
     args_schema = BlockIpArgs
     risk = "change"
+    needs_admin = True
 
     def check_target(self, args: BlockIpArgs) -> IPAddress:
         """Refuse loopback, special, protected, own and gateway addresses."""

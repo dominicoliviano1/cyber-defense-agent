@@ -10,8 +10,14 @@ and executes every action. **The LLM never runs commands, and a human approves e
 
 ## Status
 
-Phase 2 of 9 (tools: nmap scan, listening ports, firewall rules, block/unblock IP).
-There is no CLI or approval prompt yet (phase 3 and 5). See `CHANGELOG.md`.
+Phase 3 of 9 (tools plus the policy engine and approval gate). There is no CLI yet
+(phase 5).
+
+## Safety switches
+
+Changes (like blocking an IP) are previewed only, unless both switches are on:
+`dry_run: false` in `config/settings.yaml` (per install) and `--apply` (per run).
+Even then, each change shows the exact commands and runs only if you type `yes`. See `CHANGELOG.md`.
 
 Scanning needs [Nmap for Windows](https://nmap.org/download.html#windows); set `nmap_path`
 in `config/settings.yaml` if `nmap` is not on your PATH.

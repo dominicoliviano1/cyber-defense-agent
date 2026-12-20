@@ -8,6 +8,7 @@ implement ``commands`` (what will run, for the approval prompt) and ``undo``.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from datetime import datetime
 from typing import Any, ClassVar, Literal
 
 from pydantic import BaseModel
@@ -27,6 +28,7 @@ class Tool(ABC):
     description: ClassVar[str]
     args_schema: ClassVar[type[BaseModel]]
     risk: ClassVar[Risk]
+    needs_admin: ClassVar[bool] = False
 
     def __init__(self, settings: Settings, scope: Scope) -> None:
         self.settings = settings
@@ -35,6 +37,15 @@ class Tool(ABC):
     def validate(self, raw_args: dict[str, Any]) -> BaseModel:
         """Turn untrusted arguments (from the LLM or user) into a validated model."""
         return self.args_schema.model_validate(raw_args)
+
+    def commands(self, args: Any, now: datetime | None = None) -> list[list[str]]:
+        """The exact commands ``run`` will execute, shown before running.
+
+        Raises ``ValueError`` for refused targets, so policy can check without running.
+        Change tools must accept ``now`` in ``run`` too, so the approved command
+        (which may contain a timestamp) is exactly the one executed.
+        """
+        return []
 
     @abstractmethod
     def run(self, args: Any) -> Any:

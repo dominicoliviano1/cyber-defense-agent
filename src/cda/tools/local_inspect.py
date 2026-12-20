@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from datetime import datetime
 from typing import Any
 
 import psutil
@@ -131,6 +132,9 @@ class ListFirewallRulesTool(Tool):
     description = "List Windows Firewall rules (by default only rules created by this agent)."
     args_schema = FirewallRulesArgs
     risk = "read"
+
+    def commands(self, args: FirewallRulesArgs, now: datetime | None = None) -> list[list[str]]:
+        return [SHOW_RULES_COMMAND]
 
     def run(self, args: FirewallRulesArgs) -> list[FirewallRule]:
         result = proc.run(SHOW_RULES_COMMAND)

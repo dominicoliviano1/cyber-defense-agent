@@ -1,5 +1,16 @@
 # Changelog
 
+## Phase 3: Policy and approval gate
+- `policy.py`: `Policy.execute(ToolCall)` and `Policy.undo(record)` are the only path to a
+  running tool. Order: allowlist, session limit, argument validation, target checks
+  (scope, size, protected IPs), then read tools run; change tools go through the gate.
+- Dry run unless BOTH `dry_run: false` in settings AND `apply=True` (`--apply`, phase 5).
+  Dry run shows the exact commands and runs nothing.
+- Live changes need admin rights (checked before asking) and a human typing `yes` at
+  `console_approver`, which shows each command exactly as Windows will run it.
+- The approved commands are exactly the executed ones (one shared timestamp).
+- Every tool now has `commands()` (preview) and a `needs_admin` flag.
+
 ## Phase 2: Tools
 - Tool base class (`name`, `args_schema`, `risk`, `run`, `undo`) and registry (the allowlist).
 - `nmap_scan` (read): three fixed profiles, scope + size checks, `-oX -` parsed with

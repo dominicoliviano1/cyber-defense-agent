@@ -7,28 +7,14 @@ from cda.models import ActionRecord
 from cda.tools import firewall
 from cda.tools.base import ToolError
 from cda.tools.firewall import BlockIpTool, delete_command, parse_default_gateways
-from cda.util import admin
 
 NOW = datetime(2026, 12, 20, 10, 15, 0, tzinfo=UTC)
 NAME = "CDA-BLOCK-192.168.1.99-20261220T101500Z"
 
 
 @pytest.fixture
-def tool(settings, scope, monkeypatch):
-    """block_ip with this PC's IP and gateway faked, so nothing real is queried."""
-    monkeypatch.setattr(firewall, "local_addresses", lambda: {ipaddress.ip_address("192.168.1.14")})
-    monkeypatch.setattr(firewall, "default_gateways", lambda: {ipaddress.ip_address("192.168.1.1")})
+def tool(settings, scope, fake_host):
     return BlockIpTool(settings, scope)
-
-
-@pytest.fixture
-def as_admin(monkeypatch):
-    monkeypatch.setattr(admin, "is_admin", lambda: True)
-
-
-@pytest.fixture
-def not_admin(monkeypatch):
-    monkeypatch.setattr(admin, "is_admin", lambda: False)
 
 
 # --- command construction (nothing runs) -------------------------------------

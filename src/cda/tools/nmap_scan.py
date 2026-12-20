@@ -6,6 +6,7 @@ from the LLM or the user. Output is XML (``-oX -``) parsed with defusedxml.
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 from xml.etree.ElementTree import Element  # noqa: S405 - type only; parsing uses defusedxml
 
@@ -69,6 +70,9 @@ class NmapScanTool(Tool):
         check_network_size(network, self.settings.max_scan_addresses)
         # str(network) is rebuilt from the parsed value, so it can never carry extra flags.
         return [self.settings.nmap_path, *PROFILES[args.profile], "-oX", "-", str(network)]
+
+    def commands(self, args: NmapArgs, now: datetime | None = None) -> list[list[str]]:
+        return [self.command(args)]
 
     def run(self, args: NmapArgs) -> ScanResult:
         result = proc.run(self.command(args), timeout=self.settings.scan_timeout_seconds)
