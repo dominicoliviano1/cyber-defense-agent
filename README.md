@@ -98,7 +98,7 @@ cda unseal engagements\<file>.cda --out unsealed\<name>
 - [Architecture](docs/architecture.md): components, data flow, safety rules mapped to code
 - [System requirements](docs/system-requirements.md): hardware, versions, measured timings
 - [Portable mode](docs/portable.md): flash-drive setup and the customer-visit flow
-- [Proposal](docs/proposal.md): thesis-style write-up (draft)
+- [Case study](docs/case-study.md): the design decisions, test results and bugs found
 - [Changelog](CHANGELOG.md): what each phase added
 
 ## Status and limitations
@@ -106,7 +106,7 @@ cda unseal engagements\<file>.cda --out unsealed\<name>
 Phases 0 to 8 of 9 are done; phase 9 (multi-site design) is a document only.
 Accepted fixes are recorded but applied by hand, firewall parsing needs English Windows,
 and the bundled-Python drive setup has not been tested on a clean PC yet.
-See the proposal's limitations chapter.
+See the [case study](docs/case-study.md#limitations).
 
 ## License
 
